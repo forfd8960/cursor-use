@@ -1,0 +1,44 @@
+# Git Commit Workflow
+
+This command adds all untracked files to the git index and commits them with a generated message.
+
+## Configuration
+
+First, ensure git user is configured:
+```bash
+git config user.name "forfd8960"
+git config user.email "forfd8960@gmail.com"
+```
+
+## Commit Flow
+
+```bash
+# Step 1: Add all untracked and modified files to git index
+git add .
+
+# Step 2: Generate commit message based on changes and commit
+# This generates a message listing the files that were added/modified
+git commit -m "$(git diff --cached --name-status | awk '{
+  if ($1=="A") print "Add: "$2; 
+  else if ($1=="M") print "Modify: "$2; 
+  else if ($1=="D") print "Delete: "$2; 
+  else print "Change: "$2
+}' | tr '\n' ' ' | sed 's/ $//')"
+```
+
+## Simple Version (Recommended)
+
+```bash
+# Add all changes
+git add .
+
+# Commit with auto-generated message
+git commit -m "Update: $(git diff --cached --name-only | tr '\n' ', ' | sed 's/, $//')"
+```
+
+## Manual Commit
+
+```bash
+git add .
+git commit -m "Your custom commit message here"
+```

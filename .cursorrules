@@ -1,0 +1,82 @@
+# Rust Best Practices
+
+## Error Handling
+
+- **Applications**: Always use `anyhow` for error handling in application code
+  - Use `anyhow::Result<T>` as return type
+  - Use `anyhow::Context` for adding context to errors
+  - Example: `anyhow::Result<T>`, `anyhow::Context::context()`
+
+- **Libraries**: Always use `thiserror` for error handling in library code
+  - Define custom error types using `#[derive(thiserror::Error)]`
+  - Use `#[error("...")]` for error messages
+  - Example:
+    ```rust
+    #[derive(thiserror::Error, Debug)]
+    pub enum MyError {
+        #[error("Invalid input: {0}")]
+        InvalidInput(String),
+    }
+    ```
+
+## Concurrency and Synchronization
+
+- **Priority**: Always prefer channels for concurrent communication, especially `std::sync::mpsc` or `tokio::sync::mpsc`
+- Use channels instead of shared state with mutexes when possible
+- For sync code: use `std::sync::mpsc`
+- For async code: use `tokio::sync::mpsc` or other tokio channels
+- Avoid unnecessary use of `Arc<Mutex<T>>` - prefer message passing
+
+## Async Runtime
+
+- **Always use `tokio`** as the async runtime
+- Use `tokio::main` for async main functions
+- Use `tokio::test` for async tests
+- Prefer tokio's async primitives: `tokio::sync::Mutex`, `tokio::sync::RwLock`, etc.
+
+## Web and gRPC
+
+- **Web frameworks**: Always use `axum` for web applications
+  - Use axum's routing, extractors, and middleware
+  - Follow axum's patterns and conventions
+
+- **gRPC**: Always use `tonic` for gRPC services
+  - Use tonic's code generation with `tonic-build`
+  - Follow tonic's service definition patterns
+
+## Standard Traits
+
+- **Always implement standard traits** when converting between types:
+  - Implement `From<T>` for infallible conversions
+  - Implement `TryFrom<T>` for fallible conversions
+  - Implement `FromStr` for string parsing
+  - Implement `Display` for user-facing string representations
+  - Implement `Debug` for debugging (use `#[derive(Debug)]` when possible)
+  - Consider `Into`, `AsRef`, `AsMut`, `Borrow`, `BorrowMut` when appropriate
+
+- Example patterns:
+  ```rust
+  impl From<InputType> for OutputType { ... }
+  impl TryFrom<InputType> for OutputType { ... }
+  impl FromStr for MyType { ... }
+  ```
+
+## Unsafe Code
+
+- **Never use `unsafe`** unless absolutely necessary and well-justified
+- If `unsafe` is required, document why it's necessary and why it's safe
+- Prefer safe alternatives from the standard library or crates
+- Avoid raw pointers, transmute, and other unsafe operations
+
+## General Rust Best Practices
+
+- Use `clippy` lints and follow Rust idioms
+- Prefer `match` over `if let` when handling multiple cases
+- Use `Option` and `Result` types appropriately
+- Prefer borrowing over ownership when possible
+- Use `&str` over `String` for function parameters when ownership isn't needed
+- Use `Cow<'_, str>` when you need either borrowed or owned strings
+- Prefer iterator methods over manual loops
+- Use `derive` macros when possible: `#[derive(Debug, Clone, PartialEq, Eq, Hash)]`
+- Follow Rust naming conventions (snake_case for functions/variables, PascalCase for types)
+
